@@ -54,6 +54,8 @@ Matrices implements a stack where multiple transformations can be stored. push a
 |`Matrices.rotateXDegrees(xDeg: float): void`|Rotates along the X axis, in degrees|
 |`Matrices.rotateYDegrees(yDeg: float): void`|Rotates along the Y axis, in degrees|
 |`Matrices.rotateZDegrees(zDeg: float): void`|Rotates along the Z axis, in degrees|
+|`Matrices.scale(x: float, y: float, z: float): void`|Scale the matrices by a factor. Default is `1`.|
 |`Matrices.pushPose(): void`|Places a copy of the current state on the stack. That is, a copy of the current state is saved.|
 |`Matrices.popPose(): void`|Deletes the last element of the stack. That is, it resets the current state and then restores the last saved state as the last state.|
 |`Matrices.popPushPose(): void`|It deletes first and then makes a copy of the saved state.|
+|`Matrices.copy(): Matrices`|Creates an independent copy of the Matrices.|
