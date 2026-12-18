@@ -113,6 +113,7 @@ This is a helper object for easy obtaining of the Lift's information by scripts.
 |`LiftWrapper.isDoorway2Open(): boolean`|Whether the back door (double-sided) has been opened.|
 |`LiftWrapper.isClientPlayerRiding(): boolean`|Whether the client player is mounted onto the lift.|
 |`LiftWrapper.getFloors(): List<Floor>`|All floors the lift stops at.<br>Returns a list of [Floor](#floor).|
+|`LiftWrapper.getCurrentFloor(): Floor`|Returns the current [Floor](#floor) the lift is at.|
 
 #### Floor
 This is a representation of a floor level a lift stops at.

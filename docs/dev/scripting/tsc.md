@@ -295,7 +295,7 @@ Represents a single rail section. (Node to Node)
 |Functions And Objects|Description|
 |:--------------------|:----------|
 |`Rail.getTransportMode(): TransportMode`|Returns the type of [TransportMode](#transportmode) this rail is for.|
-|`Rail.getStyles(): List<String>`|Returns a list of rail model ids (a.k.a. styles) applied to this rail.|
+|`Rail.getStyles(): List<String>`|Returns a list of rail model ids (a.k.a. styles) applied to this rail.<br>**Note: Custom style always ends in `_1` or `_2`, denotating whether the model is flipped horizontally.**|
 |`Rail.canAccelerate(): boolean`|Returns whether the train can accelerate to the rail's speed limit, or should it hold the current speed.<br>False if it's a platform or a turnback rail.|
 
 ### ArrivalResponse

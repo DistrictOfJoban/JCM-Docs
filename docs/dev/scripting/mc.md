@@ -41,6 +41,8 @@ Minecraft employs it's own text format called the [Text Component Format](https:
 |`VanillaText.append(other: VanillaText): VanillaText`|This append another VanillaText after the current VanillaText, the styles for each VanillaText are retained.|
 |`VanillaText.withBold(): VanillaText`|Set the VanillaText text to bold|
 |`VanillaText.withItalic(): VanillaText`|Set the VanillaText text to italic|
+|`VanillaText.withBold(isSet: boolean): VanillaText`|Set the bold status of the text. (true/false)|
+|`VanillaText.withItalic(isSet: boolean): VanillaText`|Set the italic status of the text. (true/false)|
 |`VanillaText.withFont(id: Identifier): VanillaText`|Set the VanillaText text to use a specific Font [Identifier](./resources.md#identifier-aka-resourcelocation) as the displayed font, which is registered by resource pack.|
 |`VanillaText.withColor(rgb: int): VanillaText`|This sets the corresponding RGB code as the color to display the text|
 |`VanillaText.withColor(colorName: String): VanillaText`|This sets the color to display the text|
@@ -154,3 +156,8 @@ This is usually supplied/obtainable via events/code rather than something to be 
 |`PlayerEntity.isSwimming(): boolean`|Whether the player is swimming.|
 |`PlayerEntity.isCreative(): boolean`|Whether the player is creative mode.|
 |`PlayerEntity.isSpectator(): boolean`|Whether the player is in spectator mode.|
+|`PlayerEntity.isNoClip(): boolean`|Whether the player is no-clipping. (e.g. Spectator)|
+|`PlayerEntity.isDead(): boolean`|Whether the player is dead.|
+|`PlayerEntity.ridingEntity(): Entity`|Returns the entity the player is riding.|
+|`PlayerEntity.health(): Entity`|The player's health, from 0 to 20. (1 = half a heart)|
+|`PlayerEntity.maxHealth(): Entity`|The player's max health. (1 = half a heart)|

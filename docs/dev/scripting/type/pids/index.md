@@ -123,13 +123,15 @@ This would return a string formatted like: `2.0.0-beta.5`
 |`Text.withMarqueeProgress(progress: double): Text`|A value from 0.0 - 1.0, allowing you to override/control the marquee sliding progress directly.|
 |`Text.fontMC(): Text`|Use vanilla Minecraft's font.|
 |`Text.naturalLight(): Text`|Set the brightness of the text to be the in-game world light.|
-|`Text.renderType(renderType: String): QuadDrawCall`|Specify a render type to use.<br>- `EXTERIOR`: Same as the one used on train exterior, use the light level at the current position.<br>- `EXTERIOR_TRANSLUCENT`: Same as `EXTERIOR`, but supports translucency.<br>- `INTERIOR`: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- `INTERIOR_TRANSLUCENT`: Same as `INTERIOR`, but supports translucency.<br>- `LIGHT` (default): Full brightness without any shading, suitable for LCD screens.<br>- `LIGHT_TRANSLUCENT`: Same as `LIGHT`, supports translucency.|
+|`Text.light(packedLight: int)`|Specify an in-world light to use for the text, obtained using `MinecraftClient.lightAt()`.|
+|`Text.renderType(renderType: String): Text`|Specify a render type to use.<br>- `EXTERIOR`: Same as the one used on train exterior, use the light level at the current position.<br>- `EXTERIOR_TRANSLUCENT`: Same as `EXTERIOR`, but supports translucency.<br>- `INTERIOR`: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- `INTERIOR_TRANSLUCENT`: Same as `INTERIOR`, but supports translucency.<br>- `LIGHT` (default): Full brightness without any shading, suitable for LCD screens.<br>- `LIGHT_TRANSLUCENT`: Same as `LIGHT`, supports translucency.|
 |`Text.matrices(matrices: Matrices): Text`|Apply a [matrices](../../math.md#matrices) to the current text object|
 |`Text.font(id: String): Text`<br>`Text.font(id: Identifier): Text`|Set the font by it's ID. Defaults to `mtr:mtr`<br>The font should be loaded in Minecraft via the font json format.<br>This does not have any effect if **Use Custom MTR Font** is disabled in MTR mod's Config.|
 |`Text.color(color: int): Text`|Set the text color, in RGB format.|
-|`Text.draw(ctx: PIDSScriptContext): void`|Mark the text as something that should be rendered to the PIDS.|
+|`Text.alpha(packedLight: float): Text`|Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the `_TRANSLUCENT` variant should be used to allow alpha translucency.<br>*Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.*|
 |`Text.zOrder(order: int): Text`|Specify the z-order manually.|
 |`Text.measureWidth(): int`|Returns the text width, should be invoked after all text configuration is specified.<br>Note: This returns `int`, thus you can't chain this method like other functions.|
+|`Text.draw(ctx: PIDSScriptContext): void`|Mark the text as something that should be rendered to the PIDS.|
 
 ##### Texture
 |Functions And Objects|Description|
@@ -138,12 +140,15 @@ This would return a string formatted like: `2.0.0-beta.5`
 |`Texture.pos(x: double, y: double): Texture`|Set the X and Y position of the element|
 |`Texture.size(w: double, h: double): Texture`|Set the width and height of the element|
 |`Texture.texture(id: String): Texture`<br>`Texture.texture(id: Identifier): Texture`|Set the texture ID to draw.<br>Note that the texture ID should point to a PNG file or an .mcmeta file.|
+|`Texture.renderType(renderType: String): Texture`|Specify a render type to use.<br>- `EXTERIOR`: Same as the one used on train exterior, use the light level at the current position.<br>- `EXTERIOR_TRANSLUCENT`: Same as `EXTERIOR`, but supports translucency.<br>- `INTERIOR`: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- `INTERIOR_TRANSLUCENT`: Same as `INTERIOR`, but supports translucency.<br>- `LIGHT` (default): Full brightness without any shading, suitable for LCD screens.<br>- `LIGHT_TRANSLUCENT`: Same as `LIGHT`, supports translucency.|
 |`Texture.color(color: int): Texture`|Set the texture color, in RGB format.|
+|`Texture.alpha(packedLight: float): Texture`|Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the `_TRANSLUCENT` variant should be used to allow alpha translucency.<br>*Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.*|
 |`Texture.uv(u2: float, v2: float): Texture`<br>`Texture.uv(u1: float, v1: float, u2: float, v2: float): Texture`|Set the UV coordinates|
 |`Texture.naturalLight(): Texture`|Set the brightness of the texture to be the in-game world light.|
+|`Texture.light(packedLight: int)`|Specify an in-world light to use for the text, obtained using `MinecraftClient.lightAt()`.|
 |`Texture.matrices(matrices: Matrices): Texture`|Apply a [matrices](../../math.md#matrices) to the current texture|
-|`Texture.draw(ctx: PIDSScriptContext): void`|Mark the texture as something that should be rendered to the PIDS.|
 |`Texture.zOrder(order: int): Texture`|Specify the z-order manually.|
+|`Texture.draw(ctx: PIDSScriptContext): void`|Mark the texture as something that should be rendered to the PIDS.|
 
 ##### Rect
 Same as `Texture`, but the texture is hardcoded to a white PNG file.  
@@ -185,8 +190,10 @@ Useful for rendering a solid-colored rectangle.
 |:--------------------|:----------|
 |`ArrivalEntries.get(i: int): ArrivalEntry?`|Returns the i<sup>th</sup> arrival entry.<br>Null if there's no i<sup>th</sup> arrival entry or no arrival information.<br>**Note that only up to 10 arrivals is fetched per platform, see this [issue](https://github.com/DistrictOfJoban/Joban-Client-Mod/issues/40) for details.**|
 |`ArrivalEntries.mixedCarLength(): boolean`|Returns whether the list of arrivals have arrival entry with different cars.|
-|`ArrivalEntries.length(): boolean`|Returns the total amount of arrivals retrieved.|
 |`ArrivalEntries.platforms(): List<Platform>`|Returns the platforms that all arrival entry is stopping at.|
+|`ArrivalEntries.forEach(callback: Consumer<ArrivalWrapper>): void`|Loop all arrivals.|
+|`ArrivalEntries.forEach(platformId: long, callback: Consumer<ArrivalWrapper>): void`|Loop all arrivals in a particular platform.|
+|`ArrivalEntries.length(): boolean`|Returns the total amount of arrivals retrieved. Can be used with a regular for loop.|
 
 ##### ArrivalEntry
 Represent a single arrival entry.
@@ -198,7 +205,7 @@ Represent a single arrival entry.
 |`ArrivalEntry.departureTime(): long`|Returns the epoch time (in Millisecond) the vehicle will depart at.<br>Use `new Date(value: number)`to obtain a JS Date object of the departure time.|
 |`ArrivalEntry.deviation(): long`|Returns the deviation from the scheduled timetable.<br>Positive value indicate the train is late.<br>Negative value indicates the train is early.|
 |`ArrivalEntry.realtime(): boolean`|Returns whether the arrival entry is scheduled (i.e. Vehicle not departed), or a real-time estimation (i.e. Vehicle running)|
-|`ArrivalEntry.departureIndex(): long`|Returns the departure index of the vehicle.<br>The departure index is incremented for every scheduled departure of each individual sidings.<br>It is wrapped back to `0` at 00:00 UTC (For real-time scheduling).<br>A departure index of `-1` indicates the vehicle has either not yet departed, or it is a manually departed train.|
+|`ArrivalEntry.departureIndex(): long`|Returns the departure index of the vehicle.<br>The departure index is incremented for every scheduled departure of each individual sidings.<br>It is wrapped back to `0` at 00:00 UTC (For real-time scheduling).<br>A departure index of `-1` indicates the vehicle has either not yet departed, or it is a manually departed train. (Validate with `realtime()`)|
 |`ArrivalEntry.terminating(): boolean`|Returns whether the arrival entry will terminate its service at the current platform.|
 |`ArrivalEntry.route(): SimplifiedRoute?`|Returns the [SimplifiedRoute](../../tsc.md#simplifiedroute) object that the vehicle is running on.<br>Returns null if the route cannot be found (e.g. Hidden/Deleted/Not fetched)|
 |`ArrivalEntry.routeId(): long`|Returns the id of the route that the vehicle is running on when arrived.|

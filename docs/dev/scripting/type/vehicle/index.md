@@ -189,8 +189,23 @@ This is a representation of MTR vehicle / trainset / train consist for use by sc
 
     If you want to access types like [VehicleExtraData](../../tsc.md#vehicleextradata), you need to obtain MTR's Vehicle, which can be done with `VehicleWrapper.getMtrVehicle()`, or in the NTE fashion, `VehicleWrapper.mtrTrain()`.
 
+!!! note "VehicleWrapper vs NTETrainWrapper"
+    For documentation simplicity, all methods here is referred as `VehicleWrapper`. In practice, another subclass (`NTETrainWrapper`) is constructed, which extends the `VehicleWrapper` class.  
+    The `NTETrainWrapper` type is a wrapper object with fields and methods designed for NTE legacy backward compatibility.  
+    When inspecting the JCM source code, please check both classes.
+
+!!! note Turnback Behaviour
+    Unless otherwise specified, all fields relative to the running direction (e.g. cars) are specified in the order when parked in the siding. A turn-back does not flip the values around.
+
+    When a train initiates a turn back from a platform rail/turn back rail, its `railProgress` value will be incremented by the train's total length upon departure.
+
+
 |Functions And Objects|Description|
 |:--------------------|:----------|
+|`VehicleWrapper.lastCarPosition: Vector3f[]`|An array of the position of each car, relative to the center of the car.|
+|`VehicleWrapper.lastCarRotation: Vector3f[]`|An array of the rotation of each car.<br>The **x** component is the pitch, the **y** component is the yaw in radian. The **z** component is not used and always returns `0`.|
+|`VehicleWrapper.doorLeftOpen: boolean[]`|An array of the left door open state of each car.<br>It is measured as a doorway that stretches across the entire car, with a 0.1m width, and offset to left-side of the train (Based on the specified vehicle width definition)|
+|`VehicleWrapper.doorRightOpen: boolean[]`|An array of the right door open state of each car.<br>It is measured as a doorway that stretches across the entire car, with a 0.1m width, and offset to left-side of the train (Based on the specified vehicle width definition)|
 |`VehicleWrapper.getStops(): List<Stop>`|Get a list of [Stop](#stop) the vehicle will make, across all routes.|
 |`VehicleWrapper.getThisRouteStops(): List<Stop>`|Get a list of [Stop](#stop) the vehicle will make for the current running route.|
 |`VehicleWrapper.getNextRouteStops(): List<Stop>`|Get a list of [Stop](#stop) the vehicle will make for the upcoming route.|
@@ -228,7 +243,11 @@ This is a representation of MTR vehicle / trainset / train consist for use by sc
 |`VehicleWrapper.isDoorOpenable(pos: Vector3f): boolean`|Whether the doorways near `pos` are openable. (Relative to the center of the car)|
 |`VehicleWrapper.isDoorOpen(pos: Vector3f): boolean`|Whether the doorways near `pos` has been opened. (Relative to the center of the car)|
 |`VehicleWrapper.getTotalDwellTime(): long`|Returns the total dwell time for the current platform.<br>Unit is in `millisecond`.<br>Returns **-1** if vehicle is not on a platform.|
-|`VehicleWrapper.getElapsedDwellTime(): long`|Returns the elapsed dwell time synced from the server.<br>Unit is in `millisecond`.<br>**Note: The values are outputted as-is from the periodic syncing of the server, which is not real-time. The client does not count elapsed dwell time by itself.**|
+|`VehicleWrapper.getElapsedDwellTime(): long`|Returns the elapsed dwell time synced from the server.<br>Unit is in `millisecond`.<br>**Note: The values are output as-is from the periodic syncing of the server, which is not real-time. The client does not increment elapsed dwell time by itself. MTR does not rely on this value for any of its operation.**|
+|`VehicleWrapper.isDoorOpenable(car: int, point: Vector3f): boolean`|Returns whether the door is openable in `car`, assuming a doorway with no width and length.|
+|`VehicleWrapper.isDoorOpenable(car: int, point1: Vector3f, point2: Vector3f): boolean`|Returns whether the door is openable in `car`, assuming if a doorway is specified with `point1` and `point2`.|
+|`VehicleWrapper.isDoorOpen(car: int, point: Vector3f): boolean`|Same as above, but with an extra `train.getDoorValue() > 0` guard.|
+|`VehicleWrapper.isDoorOpen(car: int, point1: Vector3f, point2: Vector3f): boolean`|Same as above, but with an extra `train.getDoorValue() > 0` guard.|
 
 ??? info "Show deprecated fields/functions"
     These are the functions implemented in JCM for backward compatibility with scripts made for MTR-NTE.  
@@ -276,7 +295,7 @@ Also known as `RoutePlatform` in NTE.
 |`Stop.dwellTimeMillis: long`|The dwell time of the stop in millisecond.<br>**-1** if `Stop.platform` is null (Unknown).|
 |`Stop.distance: double`|The railProgress representing the docking (stopping) position of this stop.<br>**-1** if data fetching is disabled (Unknown).|
 |`Stop.isRouteSwitchoverStop: boolean`|Whether the current stop is the last stop of one route, and the first stop of the next route. (i.e. Route Switchover)|
-|`Stop.roundUpRoute: Stop`|If `Stop.isRouteSwitchoverStop` is true, accessing this object will return a copy of this stop, with infos of the next route. (Affecting `Stop.route`, `Stop.destinationName`, `Stop.routeInterchanges` etc.).<br>Otherwise, this will return the current stop (Unchanged).|
+|`Stop.roundUpRoute: Stop`|If `Stop.isRouteSwitchoverStop` is true, accessing this object will return a copy of this stop, with infos of the next route. (Affecting `Stop.route`, `Stop.destinationName`, `Stop.routeInterchanges` etc.).<br>Otherwise, this will return the current stop (Unchanged).<br>**Note: This returns a copy of the Stop with the next route, not the next route object.**|
 |`Stop.turnbackPlatform: boolean`|Returns whether the train will reverse to the other side after this stop.|
 
 ??? info "Show deprecated fields/functions"
