@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../../players/versions/v1.0.0/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/classic/main.94dd801d.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/classic/main.8121bb91.min.css">
       
         
           
         
         <link rel="stylesheet" href="../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/custom-layout.css">
     
-    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -103,7 +107,7 @@
   </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../..",location),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
           </aside>
         
       </div>
@@ -5934,7 +5938,7 @@
   <a href="#script-errors" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 4h2v11h-2zm2 14v2h-2v-2z"/></svg></span> Script Errors
+        <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 4h2v11h-2zm2 14v2h-2v-2z"/></svg></span> Script Errors
       </span>
     </span>
   </a>
@@ -5945,7 +5949,7 @@
   <a href="#how-to-read-this-document" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 3.75A.75.75 0 0 1 .75 3h7.497c1.566 0 2.945.8 3.751 2.014A4.5 4.5 0 0 1 15.75 3h7.5a.75.75 0 0 1 .75.75v15.063a.75.75 0 0 1-.755.75l-7.682-.052a3 3 0 0 0-2.142.878l-.89.891a.75.75 0 0 1-1.061 0l-.902-.901a3 3 0 0 0-2.121-.879H.75a.75.75 0 0 1-.75-.75Zm12.75 15.232a4.5 4.5 0 0 1 2.823-.971l6.927.047V4.5h-6.75a3 3 0 0 0-3 3ZM11.247 7.497a3 3 0 0 0-3-2.997H1.5V18h6.947c1.018 0 2.006.346 2.803.98Z"/></svg></span> &nbsp; How to read this document
+        <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 3.75A.75.75 0 0 1 .75 3h7.497c1.566 0 2.945.8 3.751 2.014A4.5 4.5 0 0 1 15.75 3h7.5a.75.75 0 0 1 .75.75v15.063a.75.75 0 0 1-.755.75l-7.682-.052a3 3 0 0 0-2.142.878l-.89.891a.75.75 0 0 1-1.061 0l-.902-.901a3 3 0 0 0-2.121-.879H.75a.75.75 0 0 1-.75-.75Zm12.75 15.232a4.5 4.5 0 0 1 2.823-.971l6.927.047V4.5h-6.75a3 3 0 0 0-3 3ZM11.247 7.497a3 3 0 0 0-3-2.997H1.5V18h6.947c1.018 0 2.006.346 2.803.98Z"/></svg></span> &nbsp; How to read this document
       </span>
     </span>
   </a>
@@ -6330,7 +6334,7 @@ Scripts are executed with a total of 4 threads, see <a href="./features/threaded
 <p><a href="https://en.wikipedia.org/wiki/Delta_timing">Delta timing</a> is used to solve this by obtaining the time since last frame, which can then be used to balance out the value.</p>
 <h4 id="except-they-arent-always-executed-every-frame">Except they aren't always executed every frame!<a class="headerlink" href="#except-they-arent-always-executed-every-frame" title="Anchor link to this section for reference">#</a></h4>
 <p>While JCM <em>tries</em> to call the <code>render()</code> function for every frame, it is only made on a best-effort basis. If your script has not finished executing before the next frame came around, then your function won't be called again until it has finished execution.</p>
-<h2 id="script-errors"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 4h2v11h-2zm2 14v2h-2v-2z"/></svg></span> Script Errors<a class="headerlink" href="#script-errors" title="Anchor link to this section for reference">#</a></h2>
+<h2 id="script-errors"><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M11 4h2v11h-2zm2 14v2h-2v-2z"/></svg></span> Script Errors<a class="headerlink" href="#script-errors" title="Anchor link to this section for reference">#</a></h2>
 <div class="admonition note inline end">
 <p class="admonition-title">Note</p>
 <p>Script errors in the <strong>Parsing/Loading Stage</strong> are only displayed in-game as a chat message.<br />
@@ -6340,7 +6344,7 @@ Scripts are executed with a total of 4 threads, see <a href="./features/threaded
 <p>You can visualize the error on your HUD screen by enabling the <a href="./aids/script_debug_overlay/">Script Debug Overlay</a>.</p>
 <p>The error message will indicate which line of code in which script file the error occurred. Most launchers have the ability to display logs in a separate window in real time.</p>
 <p>The script execution engine will then pause the entire script for 4 seconds before trying to execute the function again.</p>
-<h2 id="how-to-read-this-document"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 3.75A.75.75 0 0 1 .75 3h7.497c1.566 0 2.945.8 3.751 2.014A4.5 4.5 0 0 1 15.75 3h7.5a.75.75 0 0 1 .75.75v15.063a.75.75 0 0 1-.755.75l-7.682-.052a3 3 0 0 0-2.142.878l-.89.891a.75.75 0 0 1-1.061 0l-.902-.901a3 3 0 0 0-2.121-.879H.75a.75.75 0 0 1-.75-.75Zm12.75 15.232a4.5 4.5 0 0 1 2.823-.971l6.927.047V4.5h-6.75a3 3 0 0 0-3 3ZM11.247 7.497a3 3 0 0 0-3-2.997H1.5V18h6.947c1.018 0 2.006.346 2.803.98Z"/></svg></span> &nbsp; How to read this document<a class="headerlink" href="#how-to-read-this-document" title="Anchor link to this section for reference">#</a></h2>
+<h2 id="how-to-read-this-document"><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M0 3.75A.75.75 0 0 1 .75 3h7.497c1.566 0 2.945.8 3.751 2.014A4.5 4.5 0 0 1 15.75 3h7.5a.75.75 0 0 1 .75.75v15.063a.75.75 0 0 1-.755.75l-7.682-.052a3 3 0 0 0-2.142.878l-.89.891a.75.75 0 0 1-1.061 0l-.902-.901a3 3 0 0 0-2.121-.879H.75a.75.75 0 0 1-.75-.75Zm12.75 15.232a4.5 4.5 0 0 1 2.823-.971l6.927.047V4.5h-6.75a3 3 0 0 0-3 3ZM11.247 7.497a3 3 0 0 0-3-2.997H1.5V18h6.947c1.018 0 2.006.346 2.803.98Z"/></svg></span> &nbsp; How to read this document<a class="headerlink" href="#how-to-read-this-document" title="Anchor link to this section for reference">#</a></h2>
 <p>On the sidebar to your left, you will see <strong>Common APIs</strong>, which documents all the commonly-available classes/functions/fields you can utilize in all types of script.</p>
 <p>Please note that Script Type APIs (Like <strong>Vehicle Scripting</strong>, <strong>Eyecandy Scripting</strong>) is documented in it's own page under <strong>Script Type</strong>, and is not covered under the Common APIs section.</p>
 <p>However all API References (Both Common &amp; Script Types) in this docs site all follows the following notation when describing functions/fields. (In the form of different examples)</p>
@@ -6495,7 +6499,8 @@ Scripts are executed with a total of 4 threads, see <a href="./features/threaded
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.path","navigation.top","navigation.tabs","navigation.indexes","content.code.select","content.code.copy","content.code.annotate","content.tooltips"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>

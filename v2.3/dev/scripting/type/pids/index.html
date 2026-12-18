@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../lift/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../../../../assets/favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../../../../assets/stylesheets/classic/main.94dd801d.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/classic/main.8121bb91.min.css">
       
         
           
         
         <link rel="stylesheet" href="../../../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
     
       <link rel="stylesheet" href="../../../../stylesheets/custom-layout.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -103,7 +107,7 @@
   </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../../..",location),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
           </aside>
         
       </div>
@@ -6283,7 +6287,7 @@ This would return a string formatted like: <code>2.0.0-beta.5</code></p>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>PIDSScriptContext.getRenderManager(): RenderManager</code></td>
-<td style="text-align: left;">Obtain a <a href="../../rendering/#rendermanager">RenderManager</a> instance, which can be used to render stuff onto the Minecraft World.<br>The base position are set to the block's position.</td>
+<td style="text-align: left;">Obtain a <a href="../../rendering/#rendermanager">RenderManager</a> instance, which can be used to render stuff onto the Minecraft World.<br>The base transformation is set to the block's position, with respect to the block's rotation. (And PIDS Projector configured rotation/position offset, if any)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>PIDSScriptContext.getSoundManager(): SoundManager</code></td>
@@ -6397,7 +6401,11 @@ This would return a string formatted like: <code>2.0.0-beta.5</code></p>
 <td style="text-align: left;">Set the brightness of the text to be the in-game world light.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Text.renderType(renderType: String): QuadDrawCall</code></td>
+<td style="text-align: left;"><code>Text.light(packedLight: int)</code></td>
+<td style="text-align: left;">Specify an in-world light to use for the text, obtained using <code>MinecraftClient.lightAt()</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Text.renderType(renderType: String): Text</code></td>
 <td style="text-align: left;">Specify a render type to use.<br>- <code>EXTERIOR</code>: Same as the one used on train exterior, use the light level at the current position.<br>- <code>EXTERIOR_TRANSLUCENT</code>: Same as <code>EXTERIOR</code>, but supports translucency.<br>- <code>INTERIOR</code>: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- <code>INTERIOR_TRANSLUCENT</code>: Same as <code>INTERIOR</code>, but supports translucency.<br>- <code>LIGHT</code> (default): Full brightness without any shading, suitable for LCD screens.<br>- <code>LIGHT_TRANSLUCENT</code>: Same as <code>LIGHT</code>, supports translucency.</td>
 </tr>
 <tr>
@@ -6413,8 +6421,8 @@ This would return a string formatted like: <code>2.0.0-beta.5</code></p>
 <td style="text-align: left;">Set the text color, in RGB format.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Text.draw(ctx: PIDSScriptContext): void</code></td>
-<td style="text-align: left;">Mark the text as something that should be rendered to the PIDS.</td>
+<td style="text-align: left;"><code>Text.alpha(packedLight: float): Text</code></td>
+<td style="text-align: left;">Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the <code>_TRANSLUCENT</code> variant should be used to allow alpha translucency.<br><em>Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.</em></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>Text.zOrder(order: int): Text</code></td>
@@ -6423,6 +6431,10 @@ This would return a string formatted like: <code>2.0.0-beta.5</code></p>
 <tr>
 <td style="text-align: left;"><code>Text.measureWidth(): int</code></td>
 <td style="text-align: left;">Returns the text width, should be invoked after all text configuration is specified.<br>Note: This returns <code>int</code>, thus you can't chain this method like other functions.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Text.draw(ctx: PIDSScriptContext): void</code></td>
+<td style="text-align: left;">Mark the text as something that should be rendered to the PIDS.</td>
 </tr>
 </tbody>
 </table>
@@ -6452,8 +6464,16 @@ This would return a string formatted like: <code>2.0.0-beta.5</code></p>
 <td style="text-align: left;">Set the texture ID to draw.<br>Note that the texture ID should point to a PNG file or an .mcmeta file.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>Texture.renderType(renderType: String): Texture</code></td>
+<td style="text-align: left;">Specify a render type to use.<br>- <code>EXTERIOR</code>: Same as the one used on train exterior, use the light level at the current position.<br>- <code>EXTERIOR_TRANSLUCENT</code>: Same as <code>EXTERIOR</code>, but supports translucency.<br>- <code>INTERIOR</code>: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- <code>INTERIOR_TRANSLUCENT</code>: Same as <code>INTERIOR</code>, but supports translucency.<br>- <code>LIGHT</code> (default): Full brightness without any shading, suitable for LCD screens.<br>- <code>LIGHT_TRANSLUCENT</code>: Same as <code>LIGHT</code>, supports translucency.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>Texture.color(color: int): Texture</code></td>
 <td style="text-align: left;">Set the texture color, in RGB format.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Texture.alpha(packedLight: float): Texture</code></td>
+<td style="text-align: left;">Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the <code>_TRANSLUCENT</code> variant should be used to allow alpha translucency.<br><em>Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.</em></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>Texture.uv(u2: float, v2: float): Texture</code><br><code>Texture.uv(u1: float, v1: float, u2: float, v2: float): Texture</code></td>
@@ -6464,16 +6484,20 @@ This would return a string formatted like: <code>2.0.0-beta.5</code></p>
 <td style="text-align: left;">Set the brightness of the texture to be the in-game world light.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>Texture.light(packedLight: int)</code></td>
+<td style="text-align: left;">Specify an in-world light to use for the text, obtained using <code>MinecraftClient.lightAt()</code>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>Texture.matrices(matrices: Matrices): Texture</code></td>
 <td style="text-align: left;">Apply a <a href="../../math/#matrices">matrices</a> to the current texture</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>Texture.draw(ctx: PIDSScriptContext): void</code></td>
-<td style="text-align: left;">Mark the texture as something that should be rendered to the PIDS.</td>
-</tr>
-<tr>
 <td style="text-align: left;"><code>Texture.zOrder(order: int): Texture</code></td>
 <td style="text-align: left;">Specify the z-order manually.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Texture.draw(ctx: PIDSScriptContext): void</code></td>
+<td style="text-align: left;">Mark the texture as something that should be rendered to the PIDS.</td>
 </tr>
 </tbody>
 </table>
@@ -6604,12 +6628,20 @@ Useful for rendering a solid-colored rectangle.</p>
 <td style="text-align: left;">Returns whether the list of arrivals have arrival entry with different cars.</td>
 </tr>
 <tr>
-<td style="text-align: left;"><code>ArrivalEntries.length(): boolean</code></td>
-<td style="text-align: left;">Returns the total amount of arrivals retrieved.</td>
-</tr>
-<tr>
 <td style="text-align: left;"><code>ArrivalEntries.platforms(): List&lt;Platform&gt;</code></td>
 <td style="text-align: left;">Returns the platforms that all arrival entry is stopping at.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ArrivalEntries.forEach(callback: Consumer&lt;ArrivalWrapper&gt;): void</code></td>
+<td style="text-align: left;">Loop all arrivals.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ArrivalEntries.forEach(platformId: long, callback: Consumer&lt;ArrivalWrapper&gt;): void</code></td>
+<td style="text-align: left;">Loop all arrivals in a particular platform.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ArrivalEntries.length(): boolean</code></td>
+<td style="text-align: left;">Returns the total amount of arrivals retrieved. Can be used with a regular for loop.</td>
 </tr>
 </tbody>
 </table>
@@ -6645,7 +6677,7 @@ Useful for rendering a solid-colored rectangle.</p>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ArrivalEntry.departureIndex(): long</code></td>
-<td style="text-align: left;">Returns the departure index of the vehicle.<br>The departure index is incremented for every scheduled departure of each individual sidings.<br>It is wrapped back to <code>0</code> at 00:00 UTC (For real-time scheduling).<br>A departure index of <code>-1</code> indicates the vehicle has either not yet departed, or it is a manually departed train.</td>
+<td style="text-align: left;">Returns the departure index of the vehicle.<br>The departure index is incremented for every scheduled departure of each individual sidings.<br>It is wrapped back to <code>0</code> at 00:00 UTC (For real-time scheduling).<br>A departure index of <code>-1</code> indicates the vehicle has either not yet departed, or it is a manually departed train. (Validate with <code>realtime()</code>)</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ArrivalEntry.terminating(): boolean</code></td>
@@ -6835,7 +6867,8 @@ Useful for rendering a solid-colored rectangle.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["navigation.path","navigation.top","navigation.tabs","navigation.indexes","content.code.select","content.code.copy","content.code.annotate","content.tooltips"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>

@@ -1,4 +1,6 @@
 
+
+
 <!doctype html>
 <html lang="en" class="no-js">
   <head>
@@ -12,6 +14,7 @@
       
       
       
+      
         <link rel="prev" href="../model/">
       
       
@@ -22,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/favicon.png">
-      <meta name="generator" content="zensical-0.1.0">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -33,12 +36,13 @@
       
         
       
-      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.94dd801d.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/classic/main.8121bb91.min.css">
       
         
           
         
         <link rel="stylesheet" href="../../../assets/stylesheets/classic/palette.813d4b3f.min.css">
+      
       
       
 
@@ -61,7 +65,7 @@
     
       <link rel="stylesheet" href="../../../stylesheets/custom-layout.css">
     
-    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -103,7 +107,7 @@
   </a>
 
             </div>
-            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../.."),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
+            <script>var el=document.querySelector("[data-md-component=outdated]"),base=new URL("../../..",location),outdated=__md_get("__outdated",sessionStorage,base);!0===outdated&&el&&(el.hidden=!1)</script>
           </aside>
         
       </div>
@@ -6303,8 +6307,16 @@
 <td style="text-align: left;">Specify a render type to use.<br>- <code>EXTERIOR</code>: Same as the one used on train exterior, use the light level at the current position.<br>- <code>EXTERIOR_TRANSLUCENT</code>: Same as <code>EXTERIOR</code>, but supports translucency.<br>- <code>INTERIOR</code>: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- <code>INTERIOR_TRANSLUCENT</code>: Same as <code>INTERIOR</code>, but supports translucency.<br>- <code>LIGHT</code> (default): Full brightness without any shading, suitable for LCD screens.<br>- <code>LIGHT_TRANSLUCENT</code>: Same as <code>LIGHT</code>, supports translucency.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>QuadDrawCall.light(packedLight: int): QuadDrawCall</code></td>
+<td style="text-align: left;">Specify an in-world light to use for the text, obtained using <code>MinecraftClient.lightAt()</code>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>QuadDrawCall.color(rgb: int): QuadDrawCall</code></td>
 <td style="text-align: left;">Specify the color tint of this quad in RGB.<br>e.g. <code>0xFF0000</code> for red</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>QuadDrawCall.alpha(packedLight: float): QuadDrawCall</code></td>
+<td style="text-align: left;">Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the <code>_TRANSLUCENT</code> variant should be used to allow alpha translucency.<br><em>Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.</em></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>QuadDrawCall.texture(id: Identifier): QuadDrawCall</code></td>
@@ -6456,7 +6468,8 @@
       <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["navigation.path","navigation.top","navigation.tabs","navigation.indexes","content.code.select","content.code.copy","content.code.annotate","content.tooltips"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d31f0ffa.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.40ef154a.min.js"></script>
+      
       
     
   </body>
