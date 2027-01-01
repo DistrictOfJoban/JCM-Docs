@@ -60,6 +60,7 @@ JCM divides the data fetching into 3 different mode, which are described more in
                 "input": {
                     "yearEra": 2004
                 },
+                "rateLimit": 0.75,
                 "dataFetchMode": "ALL"
             }
         ]
@@ -73,6 +74,7 @@ JCM divides the data fetching into 3 different mode, which are described more in
     |scriptLocations|An array containing the locations of .js scripts, multiple scripts can be specified.|scriptFiles|
     |prependExpressions|Allows you to directly write JS inside, which will be executed before the scripts in **scriptLocations**|scriptTexts|
     |input|Allows you to specify arbitary JSON object. which is then made accessible to the **.js** scripts via the variable `SCRIPT_INPUT`|scriptInput|
+    |rateLimit|This applies a rate limit to how often your script is invoked, in seconds.<br>Useful if your script only needs updating every few seconds to save performance.|
     |dataFetchMode|Specify the data fetch mode, see [Implementing Data Fetching](#implementing-data-fetching) section for details.|scriptInput|
 
     All fields are optional and could be omitted. However in order for script to load, either the `scriptLocation` or `prependExpressions` should be filled.
@@ -90,7 +92,8 @@ JCM divides the data fetching into 3 different mode, which are described more in
                 "script_files": ["mtr:my_pack/js/sp1900_lcd/main.js"],
                 "script_input": {
                     "yearEra": 2004
-                }
+                },
+                "script_rate_limit": 0.75
             }
         },
         "custom_signs": {
@@ -102,6 +105,7 @@ JCM divides the data fetching into 3 different mode, which are described more in
     - `script_files` is an array containing the locations of .js scripts. Multiple scripts can be specified.
     - `script_texts` allows you to directly write JS inside, and are executed before the scripts in **script_files**.
     - `script_input` allows you to specify arbitary JSON object. This is then made accessible to the **.js** scripts via the variable `SCRIPT_INPUT`.
+    - `script_rate_limit` applies a rate limit to how often your script is invoked, in seconds. Useful if your script only needs updating every few seconds to save performance.
 
     All script fields are optional and could be omitted. However in order for script to load, either the `script_files` or `script_texts` should be filled.
 
@@ -150,11 +154,12 @@ Script may invoke one of the following methods to check the script's status (Suc
 |:--------------------|:----------|
 |`VehicleScriptContext.getCarRenderManager(carIndex: int): RenderManager?`|Obtain a [RenderManager](../../rendering.md#rendermanager) for rendering onto the Minecraft World.<br>Base transformation is set to the center of the car `carIndex`, with the Y-position being set to **1m** above the bottom of the vehicle.<br>Returns null if the `carIndex` is not associated with the current script entry.|
 |`VehicleScriptContext.getCarBogieRenderManager(carIndex: int, bogieIndex: int): RenderManager?`|Obtain a [RenderManager](../../rendering.md#rendermanager) for rendering onto the Minecraft World.<br>Transformation is relative to the bogie `bogieIndex` for car `carIndex`.<br>`bogieIndex` is either **0** or **1** for the forward and backward bogie. (**0** if the car only contains a single bogie)<br>Returns null if the `carIndex` is not associated with the current script entry, or there's no bogie for `bogieIndex`.|
-|`VehicleScriptContext.getCarSoundManager(carIndex: int): SoundManager?`|Obtain a [SoundManager](../../sounds.md) instance, which can be used to play sound onto the Minecraft World.<br>The base position are set to the center position of the car `carIndex`.<br>Returns null if the `carIndex` is not associated with the current script entry.|
+|`VehicleScriptContext.getCarSoundManager(carIndex: int): SoundManager?`|Obtain a [SoundManager](../../sounds.md) instance, which can be used to play sound onto the Minecraft World.<br>The base position is set to the center position of the car `carIndex`.<br>Returns null if the `carIndex` is not associated with the current script entry.|
 |`VehicleScriptContext.playAnnSound(sound: Identifier, volume: float, pitch: float): void`|Requests a sound specified by the [Identifier](../../resources.md#identifier-aka-resourcelocation) to be played in the game. (Non-positional, **only if player is boarded**.)<br>This is useful for playing on-board announcements.|
 |`VehicleScriptContext.getScriptEntryId(): String`|Obtain the script entry id.|
 |`VehicleScriptContext.getMyCars(): int[]`|Obtain an array of car indexes which is associated with this script entry.|
 |`VehicleScriptContext.setDebugInfo(key: String, value: object): void`|Output debugging information in the upper left corner of the screen. You need to enable **[Script Debug Overlay](../../aids/script_debug_overlay.md)** in JCM Settings to display it.<br>`key` is the name of the value<br>`value` is the content (`value` will be converted to string for display, except for GraphicsTexture which will display the entire texture image on the screen).|
+|`VehicleScriptContext.setDebugInfo(value: object): void`|Same as above, but the key is set to `<Untitled>`. Useful for temporary debugging/output of a single variable.|
 
 ??? info "Show deprecated fields/functions"
     These are the functions implemented in JCM for backward compatibility with scripts made for MTR-NTE.  
@@ -184,8 +189,23 @@ This is a representation of MTR vehicle / trainset / train consist for use by sc
 
     If you want to access types like [VehicleExtraData](../../tsc.md#vehicleextradata), you need to obtain MTR's Vehicle, which can be done with `VehicleWrapper.getMtrVehicle()`, or in the NTE fashion, `VehicleWrapper.mtrTrain()`.
 
+!!! note "VehicleWrapper vs NTETrainWrapper"
+    For documentation simplicity, all methods here is referred as `VehicleWrapper`. In practice, another subclass (`NTETrainWrapper`) is constructed, which extends the `VehicleWrapper` class.  
+    The `NTETrainWrapper` type is a wrapper object with fields and methods designed for NTE legacy backward compatibility.  
+    When inspecting the JCM source code, please check both classes.
+
+!!! note Turnback Behaviour
+    Unless otherwise specified, all fields relative to the running direction (e.g. cars) are specified in the order when parked in the siding. A turn-back does not flip the values around.
+
+    When a train initiates a turn back from a platform rail/turn back rail, its `railProgress` value will be incremented by the train's total length upon departure.
+
+
 |Functions And Objects|Description|
 |:--------------------|:----------|
+|`VehicleWrapper.lastCarPosition: Vector3f[]`|An array of the position of each car, relative to the center of the car.|
+|`VehicleWrapper.lastCarRotation: Vector3f[]`|An array of the rotation of each car.<br>The **x** component is the pitch, the **y** component is the yaw in radian. The **z** component is not used and always returns `0`.|
+|`VehicleWrapper.doorLeftOpen: boolean[]`|An array of the left door open state of each car.<br>It is measured as a doorway that stretches across the entire car, with a 0.1m width, and offset to left-side of the train (Based on the specified vehicle width definition)|
+|`VehicleWrapper.doorRightOpen: boolean[]`|An array of the right door open state of each car.<br>It is measured as a doorway that stretches across the entire car, with a 0.1m width, and offset to left-side of the train (Based on the specified vehicle width definition)|
 |`VehicleWrapper.getStops(): List<Stop>`|Get a list of [Stop](#stop) the vehicle will make, across all routes.|
 |`VehicleWrapper.getThisRouteStops(): List<Stop>`|Get a list of [Stop](#stop) the vehicle will make for the current running route.|
 |`VehicleWrapper.getNextRouteStops(): List<Stop>`|Get a list of [Stop](#stop) the vehicle will make for the upcoming route.|
@@ -221,8 +241,14 @@ This is a representation of MTR vehicle / trainset / train consist for use by sc
 |`VehicleWrapper.isCurrentlyManual(): boolean`|Returns whether the vehicle is currently manually driven.|
 |`VehicleWrapper.isReversed(): boolean`|Whether the vehicle is running in reverse.<br>Changed after a turnback rail.|
 |`VehicleWrapper.isOnRoute(): boolean`|Whether the vehicle has started up and no longer idle in the siding.|
+|`VehicleWrapper.isDoorOpenable(pos: Vector3f): boolean`|Whether the doorways near `pos` are openable. (Relative to the center of the car)|
+|`VehicleWrapper.isDoorOpen(pos: Vector3f): boolean`|Whether the doorways near `pos` has been opened. (Relative to the center of the car)|
 |`VehicleWrapper.getTotalDwellTime(): long`|Returns the total dwell time for the current platform.<br>Unit is in `millisecond`.<br>Returns **-1** if vehicle is not on a platform.|
-|`VehicleWrapper.getElapsedDwellTime(): long`|Returns the elapsed dwell time synced from the server.<br>Unit is in `millisecond`.<br>**Note: The values are outputted as-is from the periodic syncing of the server, which is not real-time. The client does not count elapsed dwell time by itself.**|
+|`VehicleWrapper.getElapsedDwellTime(): long`|Returns the elapsed dwell time synced from the server.<br>Unit is in `millisecond`.<br>**Note: The values are output as-is from the periodic syncing of the server, which is not real-time. The client does not increment elapsed dwell time by itself. MTR does not rely on this value for any of its operation.**|
+|`VehicleWrapper.isDoorOpenable(car: int, point: Vector3f): boolean`|Returns whether the door is openable in `car`, assuming a doorway with no width and length.|
+|`VehicleWrapper.isDoorOpenable(car: int, point1: Vector3f, point2: Vector3f): boolean`|Returns whether the door is openable in `car`, assuming if a doorway is specified with `point1` and `point2`.|
+|`VehicleWrapper.isDoorOpen(car: int, point: Vector3f): boolean`|Same as above, but with an extra `train.getDoorValue() > 0` guard.|
+|`VehicleWrapper.isDoorOpen(car: int, point1: Vector3f, point2: Vector3f): boolean`|Same as above, but with an extra `train.getDoorValue() > 0` guard.|
 
 ??? info "Show deprecated fields/functions"
     These are the functions implemented in JCM for backward compatibility with scripts made for MTR-NTE.  
@@ -270,7 +296,7 @@ Also known as `RoutePlatform` in NTE.
 |`Stop.dwellTimeMillis: long`|The dwell time of the stop in millisecond.<br>**-1** if `Stop.platform` is null (Unknown).|
 |`Stop.distance: double`|The railProgress representing the docking (stopping) position of this stop.<br>**-1** if data fetching is disabled (Unknown).|
 |`Stop.isRouteSwitchoverStop: boolean`|Whether the current stop is the last stop of one route, and the first stop of the next route. (i.e. Route Switchover)|
-|`Stop.roundUpRoute: Stop`|If `Stop.isRouteSwitchoverStop` is true, accessing this object will return a copy of this stop, with infos of the next route. (Affecting `Stop.route`, `Stop.destinationName`, `Stop.routeInterchanges` etc.).<br>Otherwise, this will return the current stop (Unchanged).|
+|`Stop.roundUpRoute: Stop`|If `Stop.isRouteSwitchoverStop` is true, accessing this object will return a copy of this stop, with infos of the next route. (Affecting `Stop.route`, `Stop.destinationName`, `Stop.routeInterchanges` etc.).<br>Otherwise, this will return the current stop (Unchanged).<br>**Note: This returns a copy of the Stop with the next route, not the next route object.**|
 |`Stop.turnbackPlatform: boolean`|Returns whether the train will reverse to the other side after this stop.|
 
 ??? info "Show deprecated fields/functions"

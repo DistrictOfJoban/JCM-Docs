@@ -16,6 +16,7 @@ This is different for each script types, and may vary depending on where and how
 |Functions|Description|
 |:--------|:----------|
 |`RenderManager.drawModel(model: Model, matrices: Matrices?): void`|Submit a [Model](./model.md#model-aka-modelcluster) to render manager, with an optional [Matrices](./math.md#matrices).|
+|`RenderManager.drawModel(model: Model, matrices: Matrices?, light: int): void`|Same as above, with a custom supplied light.<br>Obtained via [MinecraftClient.lightAt](./mc.md).|
 |`RenderManager.drawModel(modelHolder: DynamicModelHolder, matrices: Matrices?): void`|Submit a [DynamicModelHolder](./model.md#dynamicmodelholder) to render manager, with an optional [Matrices](./math.md#matrices).|
 |`RenderManager.draw(call: DrawCall): void`|Submit a raw draw call to RenderManager.|
 
@@ -37,7 +38,9 @@ This may be used to simulate digital screens/displays by assigning a dynamic tex
 |`QuadDrawCall.corner3(pos: Vector3f): QuadDrawCall`|Specify the [Vector3f](./math.md#vector3f) coordinate of the third corners/vertices.|
 |`QuadDrawCall.corner4(pos: Vector3f): QuadDrawCall`|Specify the [Vector3f](./math.md#vector3f) coordinate of the final corners/vertices.|
 |`QuadDrawCall.renderType(renderType: String): QuadDrawCall`|Specify a render type to use.<br>- `EXTERIOR`: Same as the one used on train exterior, use the light level at the current position.<br>- `EXTERIOR_TRANSLUCENT`: Same as `EXTERIOR`, but supports translucency.<br>- `INTERIOR`: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- `INTERIOR_TRANSLUCENT`: Same as `INTERIOR`, but supports translucency.<br>- `LIGHT` (default): Full brightness without any shading, suitable for LCD screens.<br>- `LIGHT_TRANSLUCENT`: Same as `LIGHT`, supports translucency.|
+|`QuadDrawCall.light(packedLight: int): QuadDrawCall`|Specify an in-world light to use for the text, obtained using `MinecraftClient.lightAt()`.|
 |`QuadDrawCall.color(rgb: int): QuadDrawCall`|Specify the color tint of this quad in RGB.<br>e.g. `0xFF0000` for red|
+|`QuadDrawCall.alpha(packedLight: float): QuadDrawCall`|Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the `_TRANSLUCENT` variant should be used to allow alpha translucency.<br>*Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.*|
 |`QuadDrawCall.texture(id: Identifier): QuadDrawCall`|Assign a texture to the quad using the texture [Identifier](./resources.md#identifier-aka-resourcelocation).|
 |`QuadDrawCall.uv(u1: float, v1: float, u2: float, v2: float): QuadDrawCall`|Specify the UV coordinates. (0-1)|
 |`QuadDrawCall.uv(u2: float, v2: float): QuadDrawCall`|Specify the second pair of UV coordinates (0-1)|
@@ -51,7 +54,7 @@ function render(ctx, state, eyecandy) {
         .corner2(new Vector3f(-1, 2, 0))
         .corner3(new Vector3f(1, 2, 0))
         .corner4(new Vector3f(1, 3, 0))
-        .texture(Resources.id("mtr:your_texture_path_here.png"));
+        .texture("mtr:your_texture_path_here.png");
 
     ctx.getRenderManager().draw(screenDrawCall);
 }

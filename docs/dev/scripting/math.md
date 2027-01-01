@@ -11,7 +11,8 @@ A three-dimensional vector, that is, the coordinates (x, y, z).
 |Functions|Description|
 |:--------|:----------|
 |`new Vector3f(x: float, y: float, z: float): Vector3f`|Creates an instance of the Vector3f class. |
-|`new Vector3f(tscVec: Vector): Vector3f`|Creates an instance of the Vector3f class from the [Vector](https://github.com/Minecraft-Transit-Railway/Transport-Simulation-Core/blob/master/src/main/java/org/mtr/core/tool/Vector.java) class from MTR's Transport Simulation Core. |
+|`new Vector3f(tscVec: Vector): Vector3f`|Creates an instance of the Vector3f class from the [Vector](../scripting/tsc.md#vector) class from MTR's Transport Simulation Core. |
+|`new Vector3f(tscPos: Position): Vector3f`|Creates an instance of the Vector3f class from the [Position](../scripting/tsc.md#position) class from MTR's Transport Simulation Core. |
 |`Vector3f.x(): float`|Returns the X coordinate|
 |`Vector3f.y(): float`|Returns the Y coordinate|
 |`Vector3f.z(): float`|Returns the Z coordinate|
@@ -29,6 +30,8 @@ A three-dimensional vector, that is, the coordinates (x, y, z).
 |`Vector3f.distance(other: Vector3f): float`|Returns the distance to the coordinates represented by the other vector. |
 |`Vector3f.distanceSq(other: Vector3f): float`| Returns the square of the distance to the coordinates represented by the other vector. The calculation is somewhat faster than in the previous case. |
 |`Vector3f.rawBlockPos(): BlockPos`| Returns BlockPos from Minecraft with rounded vector values. |
+|`Vector3f.rawTscVector(): Vector`| Returns TSC's representation of [Vector](./tsc.md#vector). |
+|`Vector3f.rawTscPosition(): Position`| Returns TSC's representation of [Position](./tsc.md#position). |
 |`static Vector3f.ZERO: Vector3f`|Zero vector. **Do not operate/manipulate this object.** |
 |`static Vector3f.XP: Vector3f`|Vector with value (1, 0, 0). **Do not operate/manipulate this object.**|
 |`static Vector3f.YP: Vector3f`|Vector with value (0, 1, 0). **Do not operate/manipulate this object.**|
@@ -51,6 +54,8 @@ Matrices implements a stack where multiple transformations can be stored. push a
 |`Matrices.rotateXDegrees(xDeg: float): void`|Rotates along the X axis, in degrees|
 |`Matrices.rotateYDegrees(yDeg: float): void`|Rotates along the Y axis, in degrees|
 |`Matrices.rotateZDegrees(zDeg: float): void`|Rotates along the Z axis, in degrees|
+|`Matrices.scale(x: float, y: float, z: float): void`|Scale the matrices by a factor. Default is `1`.|
 |`Matrices.pushPose(): void`|Places a copy of the current state on the stack. That is, a copy of the current state is saved.|
 |`Matrices.popPose(): void`|Deletes the last element of the stack. That is, it resets the current state and then restores the last saved state as the last state.|
 |`Matrices.popPushPose(): void`|It deletes first and then makes a copy of the saved state.|
+|`Matrices.copy(): Matrices`|Creates an independent copy of the Matrices.|

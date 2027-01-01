@@ -42,7 +42,9 @@ A preset is automatically considered as a Scripted PIDS Preset by specifying eit
       "name": "JS Tutorial Preset",
       "scriptTexts": ["print('Goodbye World');"],
       "scriptFiles": ["jsblock:scripts/pids_tut.js"],
-      "scriptInput": {"announcement_text": "何意味是什麼意思"}
+      "scriptInput": {"announcement_text": "何意味是什麼意思"},
+      "scriptRateLimit": 0.75,
+      "outOfBound": true
     }
   ]
 }
@@ -51,6 +53,8 @@ A preset is automatically considered as a Scripted PIDS Preset by specifying eit
 - `scriptFiles` is an array containing the locations of .js scripts. Multiple scripts can be specified.
 - `scriptTexts` allows you to directly write JS inside, and are executed before the scripts in **scriptFiles**.
 - `scriptInput` allows you to specify arbitary JSON object. This is then made accessible to the **.js** scripts via the variable `SCRIPT_INPUT`.
+- `scriptRateLimit` applies a rate limit to how often your script is invoked, in seconds. Useful if your script only needs updating every few seconds to save performance.
+- `outOfBound` allows you to specify whether a preset would render outside the intended PIDS size. This needs to be true so Minecraft do not cull and skip rendering the PIDS.
 
 *Note: At the moment, mixing Scripted PIDS Preset and JSON PIDS Preset is not possible.*
 
@@ -89,11 +93,12 @@ This would return a string formatted like: `2.0.0-beta.5`
 ##### PIDSScriptContext
 |Functions And Objects|Description|
 |:--------------------|:----------|
-|`PIDSScriptContext.getRenderManager(): RenderManager`|Obtain a [RenderManager](../../rendering.md#rendermanager) instance, which can be used to render stuff onto the Minecraft World.<br>The base position are set to the block's position.|
+|`PIDSScriptContext.getRenderManager(): RenderManager`|Obtain a [RenderManager](../../rendering.md#rendermanager) instance, which can be used to render stuff onto the Minecraft World.<br>The base transformation is set to the block's position, with respect to the block's rotation. (And PIDS Projector configured rotation/position offset, if any)|
 |`PIDSScriptContext.getSoundManager(): SoundManager`|Obtain a [SoundManager](../../sounds.md) instance, which can be used to play sound onto the Minecraft World.<br>The base position are set to the block's position.|
 |`PIDSScriptContext.setAutoZOrdering(autoZOrdering: boolean): void`|To ensure z-fighting don't occur, by default JCM will translate a small amount (step) in the z-direction everytime you draw a text/texture. You can turn this behaviour off by setting autoZOrdering to false, then you can use `Text/Texture#zOrder(order: int)` to control the z-order manually|
 |`PIDSScriptContext.setZOrderStep(distanceMeter: double): void`|To ensure z-fighting don't occur, by default JCM will translate a small amount (step) in the z-direction everytime you draw a text/texture. Here you can pass in a custom step value. By default this is `0.0002`|
 |`PIDSScriptContext.setDebugInfo(key: String, value: object): void`|Output debugging information in the upper left corner of the screen. You need to enable **[Script Debug Overlay](../../aids/script_debug_overlay.md)** in JCM Settings to display it.<br>`key` is the name of the value<br>`value` is the content (`value` will be converted to string for display, except for GraphicsTexture which will display the entire texture image on the screen).|
+|`PIDSScriptContext.setDebugInfo(value: object): void`|Same as above, but the key is set to `<Untitled>`. Useful for temporary debugging/output of a single variable.|
 
 ##### Text
 |Functions And Objects|Description|
@@ -118,12 +123,15 @@ This would return a string formatted like: `2.0.0-beta.5`
 |`Text.withMarqueeProgress(progress: double): Text`|A value from 0.0 - 1.0, allowing you to override/control the marquee sliding progress directly.|
 |`Text.fontMC(): Text`|Use vanilla Minecraft's font.|
 |`Text.naturalLight(): Text`|Set the brightness of the text to be the in-game world light.|
-|`Text.renderType(renderType: String): QuadDrawCall`|Specify a render type to use.<br>- `EXTERIOR`: Same as the one used on train exterior, use the light level at the current position.<br>- `EXTERIOR_TRANSLUCENT`: Same as `EXTERIOR`, but supports translucency.<br>- `INTERIOR`: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- `INTERIOR_TRANSLUCENT`: Same as `INTERIOR`, but supports translucency.<br>- `LIGHT` (default): Full brightness without any shading, suitable for LCD screens.<br>- `LIGHT_TRANSLUCENT`: Same as `LIGHT`, supports translucency.|
+|`Text.light(packedLight: int)`|Specify an in-world light to use for the text, obtained using `MinecraftClient.lightAt()`.|
+|`Text.renderType(renderType: String): Text`|Specify a render type to use.<br>- `EXTERIOR`: Same as the one used on train exterior, use the light level at the current position.<br>- `EXTERIOR_TRANSLUCENT`: Same as `EXTERIOR`, but supports translucency.<br>- `INTERIOR`: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- `INTERIOR_TRANSLUCENT`: Same as `INTERIOR`, but supports translucency.<br>- `LIGHT` (default): Full brightness without any shading, suitable for LCD screens.<br>- `LIGHT_TRANSLUCENT`: Same as `LIGHT`, supports translucency.|
 |`Text.matrices(matrices: Matrices): Text`|Apply a [matrices](../../math.md#matrices) to the current text object|
 |`Text.font(id: String): Text`<br>`Text.font(id: Identifier): Text`|Set the font by it's ID. Defaults to `mtr:mtr`<br>The font should be loaded in Minecraft via the font json format.<br>This does not have any effect if **Use Custom MTR Font** is disabled in MTR mod's Config.|
 |`Text.color(color: int): Text`|Set the text color, in RGB format.|
-|`Text.draw(ctx: PIDSScriptContext): void`|Mark the text as something that should be rendered to the PIDS.|
+|`Text.alpha(packedLight: float): Text`|Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the `_TRANSLUCENT` variant should be used to allow alpha translucency.<br>*Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.*|
 |`Text.zOrder(order: int): Text`|Specify the z-order manually.|
+|`Text.measureWidth(): int`|Returns the text width, should be invoked after all text configuration is specified.<br>Note: This returns `int`, thus you can't chain this method like other functions.|
+|`Text.draw(ctx: PIDSScriptContext): void`|Mark the text as something that should be rendered to the PIDS.|
 
 ##### Texture
 |Functions And Objects|Description|
@@ -132,12 +140,31 @@ This would return a string formatted like: `2.0.0-beta.5`
 |`Texture.pos(x: double, y: double): Texture`|Set the X and Y position of the element|
 |`Texture.size(w: double, h: double): Texture`|Set the width and height of the element|
 |`Texture.texture(id: String): Texture`<br>`Texture.texture(id: Identifier): Texture`|Set the texture ID to draw.<br>Note that the texture ID should point to a PNG file or an .mcmeta file.|
+|`Texture.renderType(renderType: String): Texture`|Specify a render type to use.<br>- `EXTERIOR`: Same as the one used on train exterior, use the light level at the current position.<br>- `EXTERIOR_TRANSLUCENT`: Same as `EXTERIOR`, but supports translucency.<br>- `INTERIOR`: Same as the one used on train interiors, use full light level, normals/face shadings are applied.<br>- `INTERIOR_TRANSLUCENT`: Same as `INTERIOR`, but supports translucency.<br>- `LIGHT` (default): Full brightness without any shading, suitable for LCD screens.<br>- `LIGHT_TRANSLUCENT`: Same as `LIGHT`, supports translucency.|
 |`Texture.color(color: int): Texture`|Set the texture color, in RGB format.|
+|`Texture.alpha(packedLight: float): Texture`|Specify the alpha transparency, from 0 (Fully Transparent) to 1 (Fully Opaque).<br>If a custom renderType is specified, the `_TRANSLUCENT` variant should be used to allow alpha translucency.<br>*Overlapping translucent elements may cause depth sorting issue/render-order dependent, please use with care.*|
 |`Texture.uv(u2: float, v2: float): Texture`<br>`Texture.uv(u1: float, v1: float, u2: float, v2: float): Texture`|Set the UV coordinates|
-|`Texture.naturalLight(): Text`|Set the brightness of the texture to be the in-game world light.|
+|`Texture.naturalLight(): Texture`|Set the brightness of the texture to be the in-game world light.|
+|`Texture.light(packedLight: int)`|Specify an in-world light to use for the text, obtained using `MinecraftClient.lightAt()`.|
 |`Texture.matrices(matrices: Matrices): Texture`|Apply a [matrices](../../math.md#matrices) to the current texture|
-|`Texture.draw(ctx: PIDSScriptContext): void`|Mark the texture as something that should be rendered to the PIDS.|
 |`Texture.zOrder(order: int): Texture`|Specify the z-order manually.|
+|`Texture.draw(ctx: PIDSScriptContext): void`|Mark the texture as something that should be rendered to the PIDS.|
+
+##### Rect
+Same as `Texture`, but the texture is hardcoded to a white PNG file.  
+Useful for rendering a solid-colored rectangle.
+
+
+|Functions And Objects|Description|
+|:--------------------|:----------|
+|`Rect.create(): Rect`<br>`Rect.create(comment: String): Rect`|Create a new rectangle to be drawn in the world.|
+|`Rect.pos(x: double, y: double): Rect`|Set the X and Y position of the element|
+|`Rect.size(w: double, h: double): Rect`|Set the width and height of the element|
+|`Rect.color(color: int): Rect`|Set the rectangle color, in RGB format.|
+|`Rect.naturalLight(): Rect`|Set the brightness of the rectangle to be the in-game world light.|
+|`Rect.matrices(matrices: Matrices): Rect`|Apply a [matrices](../../math.md#matrices) to the current rectangle.|
+|`Rect.draw(ctx: PIDSScriptContext): void`|Mark the rectangle as something that should be rendered to the PIDS.|
+|`Rect.zOrder(order: int): Rect`|Specify the z-order manually.|
 
 #### PIDS Object Related
 
@@ -151,6 +178,7 @@ This would return a string formatted like: `2.0.0-beta.5`
 |`PIDSBlockEntity.isRowHidden(i: int): boolean`|Returns whether the arrival for that row is hidden. (via PIDS Config)|
 |`PIDSBlockEntity.getCustomMessage(i: int): String`|Returns the custom message configured for that row via PIDS Config.<br>Empty string (`""`) if not set.|
 |`PIDSBlockEntity.getTargetPlatformIds(): List<Long>`|Returns the detected platform id by the PIDS, regardless of whether the platform has any arrival or not.<br>This is either the auto-detected platforms, or specific arrival platform as configured to the PIDS.|
+|`PIDSBlockEntity.isPlatformAutoDetected(): boolean`|Returns whether the PIDS is auto-detecting nearby platform, or have a specific platform configured.|
 |`PIDSBlockEntity.isPlatformNumberHidden(): boolean`|Returns whether the platform number is set to hidden. (via PIDS Config)|
 |`PIDSBlockEntity.blockPos(): Vector3f`|Returns the coordinate of which the PIDS block is located.|
 |`PIDSBlockEntity.isKeyBlock(): boolean`|Returns whether the current block is a unique block within a PIDS pair<br>(e.g. Identify 1 side of a dual-sided PIDS)|
@@ -163,6 +191,9 @@ This would return a string formatted like: `2.0.0-beta.5`
 |`ArrivalEntries.get(i: int): ArrivalEntry?`|Returns the i<sup>th</sup> arrival entry.<br>Null if there's no i<sup>th</sup> arrival entry or no arrival information.<br>**Note that only up to 10 arrivals is fetched per platform, see this [issue](https://github.com/DistrictOfJoban/Joban-Client-Mod/issues/40) for details.**|
 |`ArrivalEntries.mixedCarLength(): boolean`|Returns whether the list of arrivals have arrival entry with different cars.|
 |`ArrivalEntries.platforms(): List<Platform>`|Returns the platforms that all arrival entry is stopping at.|
+|`ArrivalEntries.forEach(callback: Consumer<ArrivalWrapper>): void`|Loop all arrivals.|
+|`ArrivalEntries.forEach(platformId: long, callback: Consumer<ArrivalWrapper>): void`|Loop all arrivals in a particular platform.|
+|`ArrivalEntries.length(): boolean`|Returns the total amount of arrivals retrieved. Can be used with a regular for loop.|
 
 ##### ArrivalEntry
 Represent a single arrival entry.
@@ -174,7 +205,7 @@ Represent a single arrival entry.
 |`ArrivalEntry.departureTime(): long`|Returns the epoch time (in Millisecond) the vehicle will depart at.<br>Use `new Date(value: number)`to obtain a JS Date object of the departure time.|
 |`ArrivalEntry.deviation(): long`|Returns the deviation from the scheduled timetable.<br>Positive value indicate the train is late.<br>Negative value indicates the train is early.|
 |`ArrivalEntry.realtime(): boolean`|Returns whether the arrival entry is scheduled (i.e. Vehicle not departed), or a real-time estimation (i.e. Vehicle running)|
-|`ArrivalEntry.departureIndex(): long`|Returns the departure index of the vehicle.<br>The departure index is incremented for every scheduled departure of each individual sidings.<br>It is wrapped back to `0` at 00:00 UTC (For real-time scheduling).<br>A departure index of `-1` indicates the vehicle has either not yet departed, or it is a manually departed train.|
+|`ArrivalEntry.departureIndex(): long`|Returns the departure index of the vehicle.<br>The departure index is incremented for every scheduled departure of each individual sidings.<br>It is wrapped back to `0` at 00:00 UTC (For real-time scheduling).<br>A departure index of `-1` indicates the vehicle has either not yet departed, or it is a manually departed train. (Validate with `realtime()`)|
 |`ArrivalEntry.terminating(): boolean`|Returns whether the arrival entry will terminate its service at the current platform.|
 |`ArrivalEntry.route(): SimplifiedRoute?`|Returns the [SimplifiedRoute](../../tsc.md#simplifiedroute) object that the vehicle is running on.<br>Returns null if the route cannot be found (e.g. Hidden/Deleted/Not fetched)|
 |`ArrivalEntry.routeId(): long`|Returns the id of the route that the vehicle is running on when arrived.|
@@ -186,15 +217,7 @@ Represent a single arrival entry.
 |`ArrivalEntry.platformId(): long`|Returns the id of the platform that the vehicle will approach at.|
 |`ArrivalEntry.platformName(): String`|Returns the name of the platform that the vehicle will approach at.|
 |`ArrivalEntry.carCount(): int`|Returns the number of cars the vehicle has.|
-|`ArrivalEntry.cars(): List<CarDetails>`|Returns a List containing [CarDetails](#cardetails) for each car.|
-
-#### Transport Simulation Core Related
-Transport Simulation Core (TSC) is the backend serving MTR 4. Below are some of the classes in TSC, which may be returned by JCM above.
-
-##### CarDetails
-|Functions And Objects|Description|
-|:--------------------|:----------|
-|`CarDetails.getVehicleId(): String`|Returns the id of the vehicle car (As defined in Resource Packs)|
+|`ArrivalEntry.cars(): List<CarDetails>`|Returns a List containing [CarDetails](../../tsc.md#cardetails) for each car.|
 
 ### Using AWT Graphics/Dynamic Textures
 While not a regular tested use case for PIDS, you can create a [Dynamic Textures](../../dynamic_textures.md) and draw it onto a PIDS:

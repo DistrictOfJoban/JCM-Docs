@@ -4,11 +4,11 @@ The **Networking API** allows scripts to send HTTP requests to fetch data over t
 ## Networking
 |Functions|Description|
 |:--------|:----------|
-|`static Networking.fetch(url: String): NetworkResponse<DataReader>`|Fetch data from the corresponding URL. Returns a [NetworkResponse](#networkresponse) wrapping a [DataReader](./data_reading.md#datareader).|
-|`static Networking.fetch(url: String, requestOption: RequestOption): NetworkResponse<DataReader>`|Fetch data from the corresponding URL, with custom [Request Options](#requestoption) applied.<br>Returns a [NetworkResponse](#networkresponse) wrapping a [DataReader](./data_reading.md#datareader).|
+|`static Networking.fetch(url: String): NetworkResponse<DataReader>`|Fetch data from the corresponding URL. Returns a [NetworkResponse](#networkresponse) wrapping a [DataReader](./utils/datareader.md#datareader).|
+|`static Networking.fetch(url: String, requestOption: RequestOption): NetworkResponse<DataReader>`|Fetch data from the corresponding URL, with custom [Request Options](#requestoption) applied.<br>Returns a [NetworkResponse](#networkresponse) wrapping a [DataReader](./utils/datareader.md#datareader).|
 
 ??? info "Show deprecated fields/functions"
-    These functions are kept for backward compatibility, before the introduction of a unified [Data Reading](./data_reading.md) API.    
+    These functions are kept for backward compatibility, before the introduction of a unified [Data Reading](./utils/datareader.md) API.    
     You are advised to avoid using these functions for newly created scripts.
 
     |Functions|Description|
@@ -24,7 +24,7 @@ This is a **JavaScript Object** that specifies connection-related details.
 |Field Name|Type|Description|
 |:---------|:---|:----------|
 |`method`|string|The [HTTP method](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods) used. Default to `GET`|
-|`connectionTimeout`|number|Specify the max timeout in millisecond when sending the HTTP request.|
+|`connectTimeout`|number|Specify the max timeout in millisecond when sending the HTTP request.|
 |`readTimeout`|number|Specify the max timeout in millisecond when retrieving data from an HTTP request.|
 |`headers`|object|A JavaScript object which contains the HTTP header to apply when sending the request.|
 |`body`|string|The request body to send. This is typically used for HTTP `POST` request.<br>**Note:** The <u>Content-Length</u> header will be automatically set if this field is supplied.|
